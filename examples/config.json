@@ -1,0 +1,11 @@
+{
+  "_note": "Plan shapes follow IBM's published structure (pay-as-you-go, Flex with a 400 minute minimum, Premium with a 5,200 minute minimum). Rates here are illustrative: check current pricing and your contract. Demand history is made up.",
+  "currency": "USD",
+  "unit": "QPU minutes",
+  "demand": {"monthly_history": [120, 300, 80, 450, 260, 180, 520, 90, 310, 240, 400, 150], "annual_growth": 0.3},
+  "plans": [
+    {"name": "pay-as-you-go", "rate": 96, "commit": false},
+    {"name": "flex", "rate": 72, "overage_rate": 96, "min_commit": 400, "step": 100},
+    {"name": "premium", "rate": 48, "overage_rate": 96, "min_commit": 5200, "step": 100}
+  ]
+}

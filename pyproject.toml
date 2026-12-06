@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qcommit"
+version = "0.1.0"
+description = "Size prepaid quantum computing commitments: pay-as-you-go vs prepaid QPU minutes or hours, with uncertain demand, expiry and overage, by Monte Carlo and the newsvendor rule."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+qcommit = "qcommit.cli:main"
+
+[tool.setuptools]
+packages = ["qcommit"]
