@@ -13,6 +13,12 @@ qcommit config.json --json
 
 **Rates in the example are illustrative** and the demand history is made up. Check current pricing and your contract.
 
+## Install
+
+```bash
+pip install "git+https://github.com/devsoniclk/qcommit.git"
+```
+
 ## Limits
 
 Unused units are treated as worthless at expiry, and overage is billed at one rate. Monthly demand is bootstrapped independently; strongly seasonal or trending programmes should use the interval form or more history.
