@@ -33,6 +33,33 @@ class T(unittest.TestCase):
         self.assertEqual(len(rows), 3)
         self.assertLessEqual(rows[0]["expected_cost"], rows[-1]["expected_cost"])
 
+    def test_bad_inputs_raise_value_error(self):
+        good = {"name": "x", "rate": 1, "overage_rate": 2}
+        for plan in ({**good, "step": 0}, {**good, "rate": "1"}, {**good, "min_commit": -5}):
+            with self.assertRaises(ValueError):
+                optimise(plan, [10, 20])
+        with self.assertRaises(ValueError):
+            compare([], [10, 20])
+        with self.assertRaises(ValueError):
+            demand_samples({"annual_90": [100, 200]}, 0)
+        with self.assertRaises(ValueError):
+            demand_samples({"monthly_history": [1, 2], "annual_growth": -1}, 10)
+
+    def test_cli_reports_bad_config_without_traceback(self):
+        import contextlib, io, tempfile
+        from qcommit.cli import main
+        cfgs = ([1, 2], {"demand": {"annual_90": [100, 200]}, "plans": [{"name": "x", "rate": 1, "step": 0}]})
+        for cfg in cfgs:
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+                json.dump(cfg, f)
+            err = io.StringIO()
+            try:
+                with contextlib.redirect_stderr(err):
+                    self.assertEqual(main([f.name]), 2)
+            finally:
+                os.unlink(f.name)
+            self.assertIn("error:", err.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
