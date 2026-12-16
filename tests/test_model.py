@@ -35,7 +35,8 @@ class T(unittest.TestCase):
 
     def test_bad_inputs_raise_value_error(self):
         good = {"name": "x", "rate": 1, "overage_rate": 2}
-        for plan in ({**good, "step": 0}, {**good, "rate": "1"}, {**good, "min_commit": -5}):
+        for plan in ({**good, "step": 0}, {**good, "rate": "1"}, {**good, "min_commit": -5},
+                     {"rate": 1}, {**good, "name": ""}):
             with self.assertRaises(ValueError):
                 optimise(plan, [10, 20])
         with self.assertRaises(ValueError):
@@ -44,6 +45,12 @@ class T(unittest.TestCase):
             demand_samples({"annual_90": [100, 200]}, 0)
         with self.assertRaises(ValueError):
             demand_samples({"monthly_history": [1, 2], "annual_growth": -1}, 10)
+
+    def test_pay_as_you_go_never_commits(self):
+        payg = {"name": "payg", "rate": 0.1, "commit": False}
+        for seed in range(40):
+            s = demand_samples({"annual_90": [100.3, 2000.7]}, 500, seed)
+            self.assertEqual(optimise(payg, s)["commit"], 0)
 
     def test_cli_reports_bad_config_without_traceback(self):
         import contextlib, io, tempfile

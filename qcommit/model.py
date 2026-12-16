@@ -26,7 +26,9 @@ def _number(value, what, minimum=0.0, strict=False):
 def _check_plan(plan):
     if not isinstance(plan, dict):
         raise ValueError(f"each plan must be an object, got {plan!r}")
-    name = plan.get("name", "?")
+    name = plan.get("name")
+    if not isinstance(name, str) or not name:
+        raise ValueError(f"each plan needs a name, got {plan!r}")
     _number(plan.get("rate"), f"plan {name}: rate")
     if "overage_rate" in plan:
         _number(plan["overage_rate"], f"plan {name}: overage_rate")
@@ -86,7 +88,8 @@ def optimise(plan, samples, step=None):
     if not samples:
         raise ValueError("no demand samples")
     mn = plan.get("min_commit", 0)
-    if plan.get("commit", True) is False or plan["rate"] >= plan.get("overage_rate", plan["rate"]):
+    no_discount = plan.get("commit", True) is False or plan["rate"] >= plan.get("overage_rate", plan["rate"])
+    if no_discount:
         c0 = mn
     else:
         crit = 1 - plan["rate"] / plan["overage_rate"]
@@ -95,7 +98,9 @@ def optimise(plan, samples, step=None):
     _number(step, "step", strict=True)
     c0 = max(mn, math.ceil(c0 / step) * step)
     best = _stats(plan, c0, samples)
-    for c in (c0 - step, c0 + step):
+    # Without a discount, committing more than the minimum never lowers the
+    # cost; skip the neighbours so float noise cannot pick a larger commit.
+    for c in (() if no_discount else (c0 - step, c0 + step)):
         if c >= mn:
             s = _stats(plan, c, samples)
             if s["expected_cost"] < best["expected_cost"]:
