@@ -11,10 +11,11 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     try:
-        cfg = json.load(open(a.config))
+        with open(a.config) as f:
+            cfg = json.load(f)
         s = demand_samples(cfg["demand"], a.samples, a.seed)
         rows = compare(cfg["plans"], s)
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"error: {e}", file=sys.stderr); return 2
     if a.json:
         print(json.dumps({"demand_p10_p50_p90": [s[int(q * (len(s) - 1))] for q in (0.1, 0.5, 0.9)], "plans": rows}, indent=2)); return 0
